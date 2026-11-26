@@ -21,7 +21,7 @@ def test_el_ph_sube_se_crea_el_comando_el_nodo_responde_ack_y_el_ph_baja(svc, re
     sim._callback = procesador.procesar_linea           # se avanza a mano con paso(), sin hilo
     svc.transporte = sim
 
-    _correr(svc, reloj, sim, pasos=80)
+    _correr(svc, reloj, sim, pasos=1200)                # 10 min simulados con la deriva real
 
     with sesion() as s:
         cmds = list(s.scalars(select(Comando).order_by(Comando.id)))
@@ -32,7 +32,9 @@ def test_el_ph_sube_se_crea_el_comando_el_nodo_responde_ack_y_el_ph_baja(svc, re
     assert primero.status == "CONFIRMED" and primero.attempts == 1 and primero.acked_at is not None
 
     i = next(k for k, v in enumerate(ph) if v > 6.5)    # lectura que disparo la regla
-    assert ph[i + 1] < ph[i] - 0.2                      # el acido bajo el pH ~0.3 (menos la deriva)
+    assert ph[i + 1] < ph[i] - 0.4                      # el acido bajo el pH ~0.6 (menos la deriva)
+    assert max(ph) < 6.8, "el lazo de control debe mantener el pH cerca de la banda"
+    assert len(cmds) >= 2, "la regla debe rearmarse y volver a dosificar cuando el pH sube otra vez"
 
 
 def test_el_gateway_simulado_ignora_comandos_con_hmac_malo_y_responde_err_a_actuadores_desconocidos(svc, reloj):

@@ -30,7 +30,7 @@ CLAVE_INCORRECTA = "CLAVE_QUE_NO_ES"
 class SimuladorGateway:
     def __init__(self, clave: str, dispositivos=DISPOSITIVOS_BASE, semilla: int | None = None,
                  reloj: Callable[[], datetime] = utcahora, periodo_lectura_s: float = 2.0,
-                 periodo_latido_s: float = 30.0, retardo_ack_s: float = 0.5, deriva_ph: float = 0.05,
+                 periodo_latido_s: float = 30.0, retardo_ack_s: float = 0.5, deriva_ph: float = 0.004,
                  con_fallas: bool = True):
         self.clave = clave
         self._reloj = reloj
@@ -169,7 +169,7 @@ class SimuladorGateway:
             if actuador in ("dosificador_acido", "dosificador_base"):
                 dosis = float(valor)
                 signo = -1 if actuador == "dosificador_acido" else 1
-                n["ph"] += signo * 0.3 * dosis / 5
+                n["ph"] += signo * 0.6 * dosis / 5
             elif actuador == "riego" and valor.upper() == "ON":
                 n["suelo"] = min(100.0, n["suelo"] + 15)
             elif actuador == "ventilador" and valor.upper() == "ON":

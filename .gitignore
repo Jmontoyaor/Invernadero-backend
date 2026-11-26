@@ -1,0 +1,10 @@
+.venv/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+captura*.txt

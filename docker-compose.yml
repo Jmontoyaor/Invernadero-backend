@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: invernadero
+      POSTGRES_PASSWORD: invernadero
+      POSTGRES_DB: invernadero
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U invernadero -d invernadero"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      INVERNADERO_DATABASE_URL: postgresql+psycopg://invernadero:invernadero@db:5432/invernadero
+      # sim = gateway simulado dentro del proceso. Con el gateway real: auto o /dev/ttyACM0 (y descomentar devices).
+      INVERNADERO_SERIAL: sim
+      INVERNADERO_KEY: INVERNADERO_KEY_2026
+    ports:
+      - "8000:8000"
+    # Gateway STM32 real por USB (solo Linux):
+    # devices:
+    #   - /dev/ttyACM0:/dev/ttyACM0
+
+volumes:
+  pgdata:

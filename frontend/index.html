@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invernadero - Panel de control</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3C9 9 6 14 6 19a10 10 0 0 0 20 0c0-5-3-10-10-16z' fill='%232f855a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="barra">
+    <div class="marca">
+      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M16 3C9 9 6 14 6 19a10 10 0 0 0 20 0c0-5-3-10-10-16z" fill="currentColor"/></svg>
+      <h1>Invernadero</h1>
+    </div>
+    <div class="estado-sistema">
+      <span id="ind-ws" class="pastilla pastilla-off" title="Conexión en vivo (WebSocket)"><i></i><span>Sin conexión</span></span>
+      <span id="ind-transporte" class="pastilla pastilla-neutra" title="Transporte del gateway">Transporte: …</span>
+      <span id="ind-bd" class="pastilla pastilla-neutra" title="Base de datos">BD: …</span>
+    </div>
+  </header>
+
+  <main>
+    <section aria-labelledby="t-nodos">
+      <h2 id="t-nodos">Nodos</h2>
+      <div id="tarjetas" class="rejilla-tarjetas"></div>
+    </section>
+
+    <section aria-labelledby="t-serie">
+      <div class="cabecera-seccion">
+        <h2 id="t-serie">Series de tiempo <small>(últimos 30 min)</small></h2>
+        <div class="controles">
+          <label>Nodo <select id="sel-nodo"></select></label>
+          <div id="pestanas-sensor" class="pestanas" role="tablist"></div>
+        </div>
+      </div>
+      <div class="panel grafico">
+        <div id="resumen-serie" class="resumen-serie"></div>
+        <svg id="grafico" viewBox="0 0 720 260" role="img" aria-label="Serie de tiempo del sensor seleccionado" preserveAspectRatio="xMidYMid meet"></svg>
+        <p class="leyenda"><span class="muestra muestra-linea"></span> Lectura <span class="muestra muestra-banda"></span> Banda permitida (umbral)</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="t-umbrales">
+      <h2 id="t-umbrales">Umbrales y reglas</h2>
+      <div class="panel tabla-ancha">
+        <table id="tabla-umbrales">
+          <thead><tr>
+            <th>Nodo</th><th>Sensor</th><th>Mín.</th><th>Máx.</th><th>Histéresis</th>
+            <th>Acción si bajo</th><th>Acción si alto</th><th>Enfriam. (s)</th><th>Activo</th><th></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="nota">Las acciones tienen la forma <code>actuador:valor</code>, por ejemplo <code>riego:ON</code> o <code>dosificador_acido:5</code>. Un umbral de un nodo reemplaza al global del mismo sensor.</p>
+    </section>
+
+    <section aria-labelledby="t-comandos">
+      <h2 id="t-comandos">Comandos</h2>
+      <div class="dos-columnas">
+        <div class="panel">
+          <h3>Comando manual</h3>
+          <form id="form-comando" class="formulario">
+            <label>Nodo <select id="cmd-nodo" required></select></label>
+            <label>Actuador <input id="cmd-actuador" list="lista-actuadores" required pattern="[A-Za-z0-9_\-]+" placeholder="riego"></label>
+            <datalist id="lista-actuadores">
+              <option value="riego"><option value="ventilador"><option value="calefactor">
+              <option value="nebulizador"><option value="dosificador_acido"><option value="dosificador_base">
+            </datalist>
+            <label>Valor <input id="cmd-valor" required pattern="[A-Za-z0-9_.\-]+" placeholder="ON"></label>
+            <button type="submit" class="boton">Enviar</button>
+            <p id="cmd-mensaje" class="mensaje" role="status"></p>
+          </form>
+        </div>
+        <div class="panel tabla-ancha">
+          <h3>Registro en vivo</h3>
+          <table id="tabla-comandos">
+            <thead><tr><th>Hora</th><th>Nodo</th><th>Cmd</th><th>Actuador</th><th>Valor</th><th>Origen</th><th>Intentos</th><th>Estado</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="t-reporte">
+      <h2 id="t-reporte">Reporte</h2>
+      <div class="panel">
+        <form id="form-reporte" class="formulario formulario-fila">
+          <label>Desde <input type="datetime-local" id="rep-desde" required></label>
+          <label>Hasta <input type="datetime-local" id="rep-hasta" required></label>
+          <label>Nodo <select id="rep-nodo"></select></label>
+          <button type="submit" class="boton">Actualizar</button>
+          <a id="rep-csv" class="boton boton-secundario" href="#" download>Descargar CSV</a>
+        </form>
+        <div class="tabla-ancha">
+          <table id="tabla-reporte">
+            <thead><tr><th>Nodo</th><th>Sensor</th><th>N</th><th>Mín.</th><th>Máx.</th><th>Prom.</th><th>Último</th><th>% fuera de umbral</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p id="rep-comandos" class="nota"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">Invernadero · LoRa → STM32 → serie → backend · datos en UTC, mostrados en hora local</footer>
+  <script src="app.js"></script>
+</body>
+</html>
